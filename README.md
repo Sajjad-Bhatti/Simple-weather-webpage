@@ -1,3 +1,9 @@
+// E commerce with react app.
+we have a categories list, you click on the categories and you see the relevent
+products.
+
+
+
 # Getting Started with Create React App
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).

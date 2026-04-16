@@ -49,7 +49,8 @@ function App() {
 
         <div className='w-[400px] mx-auto shadow-lg bg-white p-[20px] mt-[40px] '>
 
-          <img className={`h-[100px] absolute right-[42%] top-[42%] ${isLoading ? '' : 'hidden'} `} src='https://gifdb.com/images/high/loading-circle-blue-ellipse-uszpgae2ri2kdhf6.gif' />
+          <img className={`h-[100px] absolute right-[42%] top-[42%] ${isLoading ? '' : 'hidden'} `}
+            src='https://gifdb.com/images/high/loading-circle-blue-ellipse-uszpgae2ri2kdhf6.gif' />
 
 
           {wDetails !== undefined

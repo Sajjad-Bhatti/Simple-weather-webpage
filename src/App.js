@@ -1,102 +1,87 @@
 import logo from './logo.svg';
 import './App.css';
+import btnModule from './Button.module.css'
 import Category from './Category';
 import axios from 'axios';
-import { useEffect, useState } from 'react';
-
+import { use, useEffect, useState } from 'react';
 function App() {
+  let [city, setCity] = useState("");
+  let [wDetails, setWDetails] = useState();
+  let [isLoading, setIsLoading] = useState(false)
 
-  let [finalCategory, setFinalCategory] = useState([])
-  let [finalProducts, setFinalProducts] = useState([]);
-  let [catName, setCatName] = useState('');
 
 
-  let getCategory = () => {
-    axios.get('https://dummyjson.com/products/category-list')
-      .then((res) => res.data)
+
+  let getData = (event) => {
+
+    setIsLoading(true);
+
+
+    fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=751d66e130befad396405dc13796a57c&units=metric`)
+      .then((res) => res.json())
       .then((finalRes) => {
-        setFinalCategory(finalRes);
-      })
-  }
-
-  let getProducts = () => {
-    axios.get('https://dummyjson.com/products')
-      .then((res) => res.data)
-      .then((finalRes) => {
-        setFinalProducts(finalRes.products);
+        if (finalRes.cod == "404") {
+          setWDetails(undefined)
+        }
+        else {
+          setWDetails(finalRes)
+        }
+        setIsLoading(false)
 
       })
+
+
+
+
+    event.preventDefault();
+    setCity('');
   }
-
-
-
-  useEffect(() => {
-    getCategory();
-    getProducts();
-
-  }, [])
-
-  useEffect(() => {
-    if (catName !== "") {
-      axios.get(`https://dummyjson.com/products/category/${catName}`)
-        .then((res) => res.data)
-        .then((finalRes) => {
-          setFinalProducts(finalRes.products);
-        })
-    }
-
-
-  }, [catName])
-
-
-
-  let pitems = finalProducts.map((value, index) => {
-    return (
-      <ProductsItems key={index} pdata={value} />
-    )
-  })
-
   return (
-    <>
-      <div className='py-[48p]'>
-        <div className='max-w-[1320px] mx-auto'>
-          <h2 className='text-center text-[40px]  font-serif mb-[30px]'>Our Products</h2>
-          <div className='grid grid-cols-[30%_auto] gap-[20px]'>
-            <div>
-              <Category finalCategory={finalCategory} setCatName={setCatName} />
-            </div>
-            <div className='grid grid-cols-3 gap-4'>
+    <div className='w-[100%] h-[100vh] bg-[#75b4e3]'>
+      <div className='max-w-[1320px] mx-auto'>
+        <h1 className='font-bold text-[40px] text-white py-[50px]'>Simple Weather App</h1>
 
-              {
-                setCatName.length >= 1 ?
-                  pitems
-                  :
-                  'No Product Found'
-              }
+        <form onSubmit={getData}>
+          <input className='w-[300px] h-[40px]' type='text' placeholder='City Name'
+            value={city} onChange={(e) => setCity(e.target.value)}
+          /> <button className='h-[40px] w-[80px] bg-indigo-950 text-white'>Submit</button>
+        </form>
 
-            </div>
-          </div>
+        <div className='w-[400px] mx-auto shadow-lg bg-white p-[20px] mt-[40px] '>
+
+          <img className={`h-[100px] absolute right-[42%] top-[42%] ${isLoading ? '' : 'hidden'} `} src='https://gifdb.com/images/high/loading-circle-blue-ellipse-uszpgae2ri2kdhf6.gif' />
+
+
+          {wDetails !== undefined
+            ?
+            <>
+              <h2 className='font-bold text-[30px]'>{wDetails.name} <span className='bg-[yellow]'>
+                {wDetails.sys.country}
+              </span></h2>
+              <h2 className='font-bold text-[40px]'>
+                {wDetails.main.temp}
+
+              </h2>
+              <img src={`http://openweathermap.org/img/w/${wDetails.weather[0].icon}.png`} />
+              <br></br>
+
+              <p>{wDetails.weather[0].description}</p>
+            </>
+            :
+            'No data!'
+
+          }
+
+
+
         </div>
 
       </div>
 
+    </div>
 
-    </>
   );
 }
 
 export default App;
-
-function ProductsItems({ pdata }) {
-  return (
-    <div className='shadow-lg text-center  cursor-pointer'>
-      <img src={pdata.thumbnail} className='bg-slate-300 rounded-md w-[100%] h-[220px]' />
-      <h4>{pdata.title}</h4>
-      <b>${pdata.price}</b>
-    </div>
-
-  )
-}
-
-
 
